@@ -1,0 +1,55 @@
+Luma | Setting descriptions and reference material
+
+The English descriptions for file extensions and hidden items (first
+sentence) come from WinUtil. Their Romanian versions are translations.
+Luma uses independent C# implementations and includes no third-party
+executables or third-party scripts in its settings catalog.
+
+WinUtil
+https://github.com/ChrisTitusTech/winutil
+Copyright (c) 2022 CT Tech Group LLC
+
+Win11Debloat (configuration reference)
+https://github.com/Raphire/Win11Debloat
+Copyright (c) 2020 Raphire (https://github.com/Raphire)
+
+Both projects use the MIT License.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Additional references for Windows behavior and configuration
+
+Microsoft Learn
+https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-windows-11
+https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-common
+
+ElevenForum tutorials by Brink
+https://www.elevenforum.com/
+
+ConfigJon / Windows-Customizations
+https://github.com/ConfigJon/Windows-Customizations/blob/master/docs/Verification.md
+
+Wintoys release notes by Bogdan Pătrăucean
+https://bogdan-patraucean.github.io/about/wintoys/changelog.html
+
+Winhance notification settings
+https://winhance.net/docs/features/optimizations/notifications.html
+
+Each setting has a source link in its details. References do not imply
+endorsement of Luma by any of the authors or by Microsoft.
