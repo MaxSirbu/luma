@@ -42,6 +42,10 @@ You need the .NET 8 SDK on Windows. See [docs/BUILD.md](docs/BUILD.md).
 dotnet build src/Luma.csproj
 ```
 
+## License
+
+[MIT](LICENSE). Third-party notices are in [NOTICE.txt](docs/NOTICE.txt).
+
 ## Credits
 
 Some descriptions and reference values come from [WinUtil](https://github.com/ChrisTitusTech/winutil) and [Win11Debloat](https://github.com/Raphire/Win11Debloat), both under the MIT License. See [NOTICE.txt](docs/NOTICE.txt).

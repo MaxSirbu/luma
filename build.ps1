@@ -7,6 +7,7 @@ if(Test-Path $zip){throw "$zip already exists. Move it away or raise the version
 dotnet publish src/Luma.csproj -c Release --self-contained true -r win-x64 -p:PublishSingleFile=true -p:EnableSingleFileAnalyzer=false -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o $out
 if($LASTEXITCODE -ne 0){throw 'Build failed'}
 Copy-Item docs/Ghid.md,docs/NOTICE.txt,docs/Demo.cmd,docs/licenses/* $out
+Copy-Item LICENSE "$out/LICENSE.txt"
 Copy-Item src/Drive/README.md "$out/OneDrive.md"
 Compress-Archive $out $zip
 Get-FileHash "$out/Luma.exe",$zip | Format-List Path,Hash
