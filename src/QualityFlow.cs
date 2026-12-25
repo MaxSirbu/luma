@@ -323,6 +323,7 @@ partial class Shell
         ConfirmInTest=_=>true;
         Click(L("Delete backup","Șterge copia")+" "+first.ToString("d")+"   "+first.ToString("T"));
         Quality.Test(engine.Backups.Items.Count==saved-1,"backup deleted");
+        CheckDevicePages(Click);
         ConfirmInTest=null;
     }
 }

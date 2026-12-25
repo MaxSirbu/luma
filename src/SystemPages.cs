@@ -62,7 +62,7 @@ partial class Shell
             string result=t.Title+"    /    "+L("Exit code ","Cod de ieșire ")+proc.ExitCode;
             Log(result);Tell(result+"\n\n"+L("An exit code alone does not establish system health. Rely on the report shown in the tool window. Logs: Windows\\Logs\\DISM\\dism.log and Windows\\Logs\\CBS\\CBS.log.","Codul de ieșire nu stabilește singur starea sistemului. Ține cont de raportul afișat de instrument. Jurnale: Windows\\Logs\\DISM\\dism.log și Windows\\Logs\\CBS\\CBS.log."));
         }catch(Exception e){Tell(e.Message);}
-        finally{runningTool=false;if(page is "Health" or "Services" or "Performance" or "Apps" or "Updates" or "OneDrive")Go(page,true,true);}
+        finally{runningTool=false;checkup=null;if(page is "Health" or "Protect" or "Services" or "Performance" or "Apps" or "Updates" or "OneDrive")Go(page,true,true);}
     }
     FrameworkElement Health()
     {
@@ -76,6 +76,7 @@ partial class Shell
         Shortcut(L("Restore points","Puncte de restaurare"),"SystemPropertiesProtection.exe");
         Shortcut(L("Disk Cleanup","Curățare disc"),"cleanmgr.exe");
         Shortcut(L("Resource Monitor","Monitor resurse"),"resmon.exe");
+        Shortcut(L("Memory test","Test de memorie"),"MdSched.exe");
         panel.Children.Add(row);
         void Add(Tool t)
         {
@@ -89,9 +90,11 @@ partial class Shell
         Add(new("SFC  /  VerifyOnly",L("Validates protected system files without replacing them.","Verifică fișierele de sistem protejate fără a le înlocui."),"sfc.exe","/verifyonly",false));
         Add(new("DISM  /  AnalyzeComponentStore",L("Reports the size of the Windows component store and whether cleanup is recommended.","Raportează dimensiunea depozitului de componente Windows și dacă se recomandă curățarea."),"Dism.exe","/Online /Cleanup-Image /AnalyzeComponentStore",false));
         Add(new("CHKDSK  /  Scan",L("Online scan of the system volume. Requires NTFS. Windows may repair some errors online.","Scanează online volumul de sistem. Necesită NTFS. Windows poate repara unele erori în timpul scanării."),"chkdsk.exe",(demo?"C:":Path.GetPathRoot(Environment.SystemDirectory)!.TrimEnd('\\'))+" /scan",false));
+        Add(new("REAGENTC  /  Info",L("Shows whether the recovery environment is ready to repair Windows when it cannot start.","Arată dacă mediul de recuperare este pregătit să repare Windows când acesta nu mai pornește."),"reagentc.exe","/info",false));
         panel.Children.Add(Section(L("Repair Windows","Repară Windows")));
         Add(new("1    DISM  /  RestoreHealth",L("Repairs the Windows image. May download files from Windows Update. Back up important data first.","Repară imaginea Windows. Poate descărca fișiere prin Windows Update. Salvează în prealabil datele importante."),"Dism.exe","/Online /Cleanup-Image /RestoreHealth",true));
         Add(new("2    SFC  /  ScanNow",L("After DISM completes successfully, scan protected files and replace damaged copies.","După finalizarea cu succes a DISM, verifică și înlocuiește fișierele de sistem deteriorate."),"sfc.exe","/scannow",true));
+        Add(new("REAGENTC  /  Enable",L("Turns the recovery environment on again if the check reports it as disabled.","Repornește mediul de recuperare dacă verificarea îl arată dezactivat."),"reagentc.exe","/enable",true));
         panel.Children.Add(NativeLinks("Health"));return panel;
     }
 }

@@ -1,15 +1,16 @@
 # Windows 11 preferences in Luma
 
-`Catalog.cs` contains 111 unique per-user preferences. Each record defines a single path relative to HKEY_CURRENT_USER, a value name, two typed alternatives, a likely refresh action, English and Romanian descriptions, a risk indicator and a source link. The file contains data and no registry access. All device changes go through the application engine.
+`Catalog.cs` contains 120 unique per-user preferences. Each record defines a single path relative to HKEY_CURRENT_USER, a value name, two typed alternatives, a likely refresh action, English and Romanian descriptions, a risk indicator and a source link. The file contains data and no registry access. All device changes go through the application engine.
 
 | Category | Entries |
 | --- | ---: |
-| Personalization | 78 |
+| Personalization | 77 |
 | Privacy | 12 |
 | Performance | 10 |
 | Debloat | 11 |
+| Devices | 10 |
 
-The four profiles select only lower-risk options. Balanced includes 6 preferences, Gaming 3, Privacy 6 and Minimal 13 before build and availability checks. Performance preferences explain specific tradeoffs. No frame-rate or boot-time gains have been measured.
+The four profiles select only lower-risk options. Balanced includes 6 preferences, Gaming 8, Privacy 6 and Minimal 13 before build and availability checks. Performance preferences explain specific tradeoffs. No frame-rate or boot-time gains have been measured.
 
 ## How to interpret a control
 
@@ -19,15 +20,17 @@ Windows may ignore a setting because of an administrative policy, staged feature
 
 | Windows build | Entries inside the configured build range |
 | --- | ---: |
-| 22000 | 85 |
-| 22621 | 93 |
-| 22631 | 101 |
-| 26100 | 110 |
-| 26200 | 110 |
+| 22000 | 94 |
+| 22621 | 102 |
+| 22631 | 110 |
+| 26100 | 119 |
+| 26200 | 119 |
 
 ## Later additions
 
 The first 85 IDs and registry addresses remain unchanged. The 26 additions cover Explorer, the taskbar, desktop icons, virtual desktops, window placement, the lock screen, notifications and accessibility. All are opt-in. No existing profile gained additional actions.
+
+Version 1.1 added nine preferences for the mouse, keyboard and sound, and moved `hover-scroll` from Personalization to Devices. The Gaming profile gained five of them. Mouse and keyboard values are also passed to the running session through SystemParametersInfo, so they work without signing out. Settings outside the account registry are described in `SystemOptions.cs` and are not part of profiles or settings backups.
 
 - The [Wintoys changelog](https://bogdan-patraucean.github.io/about/wintoys/changelog.html) guided feature selection, including startup registration alerts and the Spotlight information icon. It also documents the later rollouts of Explorer preloading on 24H2 and 25H2. Check for the visible Folder Options control on the target Windows revision.
 - The [Winhance notification reference](https://winhance.net/docs/features/optimizations/notifications.html) and Windows 11 walkthroughs were cross-checked for notification sounds, clock changes, lock-screen calls and reminders. The ordinary [lock-screen notification switch](https://www.elevenforum.com/t/enable-or-disable-notifications-on-lock-screen-in-windows-11.823/) coordinates two values. Use Windows Settings for that switch. Luma's lock-screen call control affects only reminders and internet calls.
@@ -44,10 +47,10 @@ The first 85 IDs and registry addresses remain unchanged. The 26 additions cover
 
 ## Verification status
 
-Static checks covered all 111 IDs, case-insensitive path and name pairs, differing target values, both languages, profile counts and build filters. In a virtual machine with Windows 11 build 26100, all 110 supported preferences were written, verified and undone. Whether each one has a visible effect was not checked one by one.
+Static checks covered all 120 IDs, case-insensitive path and name pairs, differing target values, both languages, profile counts and build filters. In a virtual machine with Windows 11 build 26100, all 119 supported preferences were written, verified and undone. Whether each one has a visible effect was not checked one by one.
 
 For each future VM test, record the Windows build and update revision, edition, prerequisites, original value and Windows UI state. Apply one preference, perform the indicated refresh, inspect both the stored value and visible behavior, then undo and repeat the check. Include unset, nonstandard and policy-managed cases. Record partial or ignored behavior separately from write failures.
 
 ## Pe scurt
 
-Cele 111 preferințe vizează contul Windows curent. Activ aplică acțiunea din titlu, iar Inactiv alege alternativa afișată în detalii. Pentru a reveni la starea inițială folosește istoricul. Anularea unei preferințe nu recuperează conținutul șters din istoric sau din clipboard. Compatibilitatea efectivă depinde și de actualizări, politicile administratorului, aplicații și echipamente.  Testarea efectelor vizibile în mașini virtuale rămâne de făcut.
+Cele 120 preferințe vizează contul Windows curent. Activ aplică acțiunea din titlu, iar Inactiv alege alternativa afișată în detalii. Pentru a reveni la starea inițială folosește istoricul. Anularea unei preferințe nu recuperează conținutul șters din istoric sau din clipboard. Compatibilitatea efectivă depinde și de actualizări, politicile administratorului, aplicații și echipamente.  Testarea efectelor vizibile în mașini virtuale rămâne de făcut.

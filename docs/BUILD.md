@@ -23,4 +23,4 @@ The QA build runs the engine, backup, interface and module checks on sample data
 
 ## Real tests
 
-`tests/live` applies real changes: every setting, a backup and its restore, a service, a power plan and a restore point. It is meant for a throwaway virtual machine and refuses to run unless the BIOS product name is `Luma-Isolated-QA` and the computer is named `LUMA-TEST-VM`. **Never run it on a computer you use.**
+`tests/live` applies real changes: every setting, a backup and its restore, stability and device settings, a service, a power plan and a restore point. It is meant for a throwaway virtual machine and refuses to run unless the BIOS product name is `Luma-Isolated-QA` and the computer is named `LUMA-TEST-VM`. **Never run it on a computer you use.**

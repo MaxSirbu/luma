@@ -34,7 +34,7 @@ static partial class Quality
             {
                 Test(unique.Add(t.Id),"unique id "+t.Id);
                 Test(keys.Add(t.Path+"\\"+t.Name),"unique key "+t.Name);
-                Test(t.Path.StartsWith(@"Software\Microsoft\",StringComparison.OrdinalIgnoreCase)||t.Path.StartsWith(@"Control Panel\",StringComparison.OrdinalIgnoreCase),t.Path);
+                Test(t.Path.StartsWith(@"Software\Microsoft\",StringComparison.OrdinalIgnoreCase)||t.Path.StartsWith(@"Control Panel\",StringComparison.OrdinalIgnoreCase)||t.Path==@"Keyboard Layout\Toggle",t.Path);
                 Test(t.TitleEn!=""&&t.TitleRo!=""&&t.DescriptionEn.Length>10&&t.DescriptionRo.Length>10,"labels "+t.Id);
                 Test(Uri.TryCreate(t.Source,UriKind.Absolute,out var url)&&url.Scheme=="https","url "+t.Id);
                 Test(t.MinBuild<=t.MaxBuild,"build bounds");
@@ -85,6 +85,8 @@ static partial class Quality
             }
             FaultTests(dir);
             AdjustmentChecks();
+            OptionChecks();
+            DeviceChecks();
             BackupChecks(dir);
             foreach(bool ro in new[]{false,true})new Shell(true,ro).CheckInteractions();
 

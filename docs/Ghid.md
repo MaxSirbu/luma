@@ -1,4 +1,4 @@
-# Luma 1.0 pentru Windows 11 x64
+# Luma 1.1 pentru Windows 11 x64
 
 **Începe cu Demo.cmd.** Aplicația va afișa date fictive, va păstra modificările în memorie și va bloca intervențiile asupra sistemului. Poți încerca previzualizarea, simularea și restaurarea preferințelor. Datele demo dispar la închidere.
 
@@ -18,8 +18,8 @@ Profilurile propun doar preferințe ale contului curent. Importul JSON înlocuie
 ## Copii și puncte de restaurare
 
 - Copia setărilor se face automat înainte de fiecare aplicare sau restaurare. Dacă nu poate fi salvată, Luma nu schimbă nimic. Poți crea și una manuală. Luma nu șterge singură copiile.
-- Pentru cel puțin 5 setări deodată, pentru setări sensibile și pentru servicii, Luma propune și un punct de restaurare Windows. Se cer drepturi de administrator. În **Copii de siguranță** alegi dacă îl vrei la modificări mari, la orice modificare sau niciodată.
-- Windows creează cel mult un punct de restaurare la 24 de ore. Luma îți spune când l-a păstrat pe cel anterior. Dacă Protecția sistemului este oprită, o poți activa din Windows. Luma nu o activează singură.
+- Pentru cel puțin 5 setări deodată, pentru setări sensibile, pentru servicii și pentru setările de stabilitate, Luma propune și un punct de restaurare Windows. Se cer drepturi de administrator. În **Copii de siguranță** alegi dacă îl vrei la modificări mari, la orice modificare sau niciodată.
+- Windows creează cel mult un punct de restaurare la 24 de ore. Luma îți spune când l-a păstrat pe cel anterior. Dacă Protecția sistemului este oprită, o poți activa din **Setări de stabilitate**. Luma nu o activează fără acordul tău.
 - Copia setărilor nu include fișiere, aplicații eliminate sau reparații.
 
 ## Ce oferă aplicația
@@ -42,8 +42,32 @@ Acțiunile din secțiunile următoare folosesc confirmări și fluxuri proprii, 
 - **Performanță** listează planurile de alimentare deja prezente în Windows. Activarea este separată de profiluri și imediată după confirmare. Poți reveni pe aceeași pagină dacă planul anterior mai există și cel activ nu s-a schimbat între timp.
 - **Starea sistemului** oferă diagnosticare și reparații Windows la cerere. Operațiunile de reparare pot modifica fișiere de sistem. Sunt necesare drepturi de administrator pentru utilitarele respective. Consultă rezultatul în Windows. Codul de ieșire singur nu confirmă că sistemul este sănătos.
 
+## Setări de stabilitate
+
+Fiecare setare arată valoarea de acum, sursa și butonul de restaurare. **Aplică recomandările** le schimbă pe cele recomandate cu o singură cerere de administrator. Setările opționale sunt doar pentru probleme concrete.
+
+- **Protecția sistemului** permite punctele de restaurare. Oprirea se face din Windows, deoarece șterge punctele existente.
+- **Copie periodică a registrului** repornește copia integrată din folderul RegBack.
+- **Pornire rapidă** oprită înseamnă o pornire curată de fiecare dată, puțin mai lentă.
+- **Fișier de paginare** automat previne închiderea aplicațiilor când se termină memoria.
+- **Fișier cu raportul erorii** și **Repornire după ecranul albastru** ajută la găsirea cauzei.
+- **Driverele din Windows Update** și **Economisire PCI Express** sunt opționale. Citește avertizarea înainte.
+- **Verificare rapidă** arată dispozitivele fără driver funcțional, dacă Driver Verifier a rămas pornit și dacă mediul de recuperare este disponibil.
+
+Luma nu include trucuri precum schimbarea TdrDelay, oprirea fișierului de paginare sau dezactivarea protecțiilor. Microsoft cere ca valorile TDR să nu fie modificate de utilizatori.
+
+## Dispozitive
+
+- **Mouse**: mișcare fără accelerație, viteza 1:1 și un test pentru rata de raportare și butoane uzate.
+- **Tastatură**: repetare mai rapidă, fără mesajele de la Shift și Num Lock, fără schimbarea accidentală a limbii și un test pentru taste apăsate împreună sau uzate. Tastele sunt numărate, nu salvate.
+- **Căști și boxe**: test stânga și dreapta, îmbunătățirile driverului, controlul exclusiv, volumul în timpul apelurilor și repornirea serviciului audio.
+- **Microfon**: un test de cinci secunde spune dacă vocea este prea înceată, distorsionată sau acoperită de zgomot. Sunetul este măsurat în memorie și nu se salvează. Luma te anunță și când accesul la microfon este oprit sau când folosești microfonul unor căști Bluetooth, care reduce calitatea muzicii.
+- **Conexiune**: economisirea USB la priză. Dezactiveaz-o dacă un dispozitiv se deconectează sau răspunde greu după o pauză.
+
+Opțiunile **Activ** și **Inactiv** trec prin pagina **Verifică**. Celelalte se aplică după confirmare și se restaurează din același card. Lista lor este și în **Copii de siguranță**.
+
 ## Limitele versiunii
 
-Setările din registru și planurile de alimentare au fost aplicate și anulate într-o mașină virtuală cu Windows 11 build 26100. La fel și copiile, punctele de restaurare și schimbarea unui serviciu. DISM, SFC și CHKDSK au rulat până la capăt în aceeași mașină. Dezinstalările și actualizările WinGet nu au fost încă testate real. Înaintea utilizării reale, păstrează copii de siguranță independente. Luma nu promite o creștere a performanței. O scriere verificată poate fi ignorată de Windows din cauza politicilor sau a versiunii.
+Setările din registru și planurile de alimentare au fost aplicate și anulate într-o mașină virtuală cu Windows 11 build 26100. La fel și copiile, punctele de restaurare și schimbarea unui serviciu. DISM, SFC și CHKDSK au rulat până la capăt în aceeași mașină. Setările de stabilitate și cele pentru dispozitive au fost aplicate și restaurate tot acolo, cu mouse, tastatură și placă audio simulate. Căștile reale, Bluetooth și dispozitivele wireless nu au putut fi testate. Dezinstalările și actualizările WinGet nu au fost încă testate real. Înaintea utilizării reale, păstrează copii de siguranță independente. Luma nu promite o creștere a performanței. O scriere verificată poate fi ignorată de Windows din cauza politicilor sau a versiunii.
 
 Preferințele și istoricul se află în `%LocalAppData%\Luma11`. Păstrează acest director pentru restaurări. Verifică **NOTICE.txt** pentru atribuirile terților.

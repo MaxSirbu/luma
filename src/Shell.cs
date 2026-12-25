@@ -134,7 +134,8 @@ partial class Shell : Window
     readonly Dictionary<string,(string en,string ro,string icon)> pages=new(){
         ["Home"]=("Overview","Prezentare","\uE80F"),["Performance"]=("Performance","Performanță","\uE9D9"),
         ["Health"]=("System health","Starea sistemului","\uE95E"),["Stability"]=("Stability report","Raport de stabilitate","\uE9D2"),
-        ["Storage"]=("Storage","Stocare","\uEDA2"),["Services"]=("Services","Servicii","\uE90F"),
+        ["Protect"]=("Stability settings","Setări de stabilitate","\uEA18"),
+        ["Storage"]=("Storage","Stocare","\uEDA2"),["Devices"]=("Devices","Dispozitive","\uE772"),["Services"]=("Services","Servicii","\uE90F"),
         ["Startup"]=("Startup","Pornire","\uE7E8"),["Apps"]=("Applications","Aplicații","\uE71D"),
         ["Updates"]=("App updates","Actualizări aplicații","\uE895"),["Debloat"]=("Debloat","Simplificare","\uE74D"),["OneDrive"]=("OneDrive","OneDrive","\uE753"),
         ["Privacy"]=("Privacy","Confidențialitate","\uE72E"),["Personalization"]=("Personalization","Personalizare","\uE790"),
@@ -194,7 +195,7 @@ partial class Shell : Window
         foreach(var item in pages.Keys)
         {
             Go(item,true);
-            if(serviceLoad?.IsFaulted==true)return false;
+            if(serviceLoad?.IsFaulted==true||checkupLoad?.IsFaulted==true)return false;
             layout.Measure(new Size(1100,770));layout.Arrange(new Rect(0,0,1100,770));layout.UpdateLayout();
         }
         return Catalog.All.Count>=80;
@@ -224,7 +225,7 @@ partial class Shell : Window
             if(page!="Search")back=page;
             Go(search.Text.Trim()==""?back:"Search",true);
         };
-        topBar=Box(Row(heading,H(searchFrame,Space(IconBtn("\uE72C",L("Refresh","Actualizează"),()=>{engine.Refresh();Go(page,true);}),10,0,10),review)),Bg,0,0,Line,0);
+        topBar=Box(Row(heading,H(searchFrame,Space(IconBtn("\uE72C",L("Refresh","Actualizează"),()=>{engine.Refresh();checkup=null;micResult=null;Go(page,true);}),10,0,10),review)),Bg,0,0,Line,0);
         topBar.Padding=compact?new Thickness(16,13,16,13):new Thickness(29,19,29,19);topBar.BorderThickness=new Thickness(0,0,0,1);
         DockPanel.SetDock(topBar,Dock.Top);layout.Children.Add(topBar);
         scroll=new(){VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};
@@ -235,7 +236,7 @@ partial class Shell : Window
     FrameworkElement Brand()
     {
         var mark=new Mark{Width=36,Height=36,ToolTip=demo?"Luma DEMO":"Luma"};
-        return compact?mark:H(mark,Space(T("Luma",25,Txt,true),10),Space(Badge(demo?"DEMO":"1.0",Sub,"#202830"),11,3));
+        return compact?mark:H(mark,Space(T("Luma",25,Txt,true),10),Space(Badge(demo?"DEMO":"1.1",Sub,"#202830"),11,3));
     }
     Thickness PageMargin()=>compact?new Thickness(16,17,16,28):new Thickness(29,23,29,35);
     void Adapt(Size size)
@@ -294,7 +295,7 @@ partial class Shell : Window
         if(p=="Services"&&preserve)serviceOffset=old;else serviceLimit=30;
         timer.Stop();
         double restoreOffset=0;
-        bool remember=prefs.RememberPosition && page is "Privacy" or "Performance" or "Debloat" or "Personalization" or "Favorites" or "Settings" or "Profiles";
+        bool remember=prefs.RememberPosition && page is "Privacy" or "Devices" or "Protect" or "Performance" or "Debloat" or "Personalization" or "Favorites" or "Settings" or "Profiles";
         if(page!=p)
         {
             if(remember)positions[page]=(old,filter);
@@ -312,6 +313,7 @@ partial class Shell : Window
         FrameworkElement content=p switch{
             "Home"=>Overview(),"Services"=>Services(),"Health"=>Health(),"Profiles"=>Profiles(),
             "Settings"=>Settings(),"History"=>History(),"Backups"=>BackupsPage(),"Storage"=>StoragePage.Build(ro,demo,Log),"Review"=>Review(),
+            "Protect"=>ProtectPage(),"Devices"=>DevicesPage(),
             "Apps" or "Updates" or "OneDrive" when runningTool=>Notice(L("A Windows tool is running. Wait for it to finish.","Un instrument Windows rulează. Așteaptă să termine."),true),
             "Apps" or "Updates" or "Startup" or "OneDrive" when engine.Elevated||engine.Build<22000=>Notice(L("This module is unavailable in this session.","Acest modul nu este disponibil în sesiunea curentă."),true),
             "Apps"=>AppsPage.Build(ro,demo,Log),"Startup"=>AppsPage.BuildStartup(ro,demo,Log),

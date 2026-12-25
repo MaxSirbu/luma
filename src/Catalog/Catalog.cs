@@ -36,6 +36,12 @@ public static class Catalog
     private const string NotificationReference = "https://winhance.net/docs/features/optimizations/notifications.html";
     private const string MagnifierReference = Forum + "change-what-magnifier-view-follows-in-windows-11.44206/";
 
+    private const string Api = "https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-";
+    private const string StickyReference = Api + "stickykeys";
+    private const string FilterReference = Api + "filterkeys";
+    private const string ToggleReference = Api + "togglekeys";
+    private const string ToggleKeyReference = "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-2000-server/cc976564(v=technet.10)";
+
     public static IReadOnlyList<Tweak> All { get; } = Build();
 
     private sealed record Section(string Category, string En, string Ro)
@@ -61,6 +67,9 @@ public static class Catalog
         var game = new Section("Performance", "Gaming", "Jocuri");
         var visual = new Section("Performance", "Visual effects", "Efecte vizuale");
         var resource = new Section("Performance", "File Explorer", "Explorer");
+        var mouse = new Section("Devices", "Mouse", "Mouse");
+        var keyboard = new Section("Devices", "Keyboard", "Tastatură");
+        var headphones = new Section("Devices", "Headphones and speakers", "Căști și boxe");
         var ads = new Section("Privacy", "Personalization", "Personalizare");
         var history = new Section("Privacy", "Activity & search", "Activitate și căutare");
         var copy = new Section("Privacy", "Clipboard", "Clipboard");
@@ -514,10 +523,10 @@ public static class Catalog
                 "Use Print Screen to select an area for a screenshot. Turn off if another capture app needs that key. Win + Shift + S is still available.",
                 "Folosește Print Screen pentru a selecta zona de capturat. Dezactivează dacă altă aplicație are nevoie de tastă. Poți folosi în continuare Win + Shift + S.",
                 @"Control Panel\Keyboard", "PrintScreenKeyForSnippingEnabled", 1, 0, Forum + "enable-or-disable-use-print-screen-key-to-open-screen-snipping-in-windows-11.520/", "SignOut"),
-            access.Item("hover-scroll", "Scroll the window under the pointer", "Derulează fereastra de sub cursor",
+            mouse.Item("hover-scroll", "Scroll the window under the pointer", "Derulează fereastra de sub cursor",
                 "Use the mouse wheel over another window without clicking it first. Turn off to scroll the active window.",
                 "Folosește rotița mouse-ului deasupra altei ferestre fără a o selecta mai întâi. Dezactivează pentru a derula fereastra activă.",
-                Desktop, "MouseWheelRouting", 2, 0, Forum + "turn-on-or-off-scroll-inactive-windows-in-windows-11.6102/", "SignOut"),
+                Desktop, "MouseWheelRouting", 2, 0, Forum + "turn-on-or-off-scroll-inactive-windows-in-windows-11.6102/", "Immediate"),
             access.Item("zoom-pointer", "Magnifier follows the pointer", "Lupa urmărește indicatorul mouse-ului",
                 "When using Magnifier in full-screen or docked view, move the enlarged area with the pointer. This does not start Magnifier.",
                 "În modul ecran complet sau andocat al Lupei, zona mărită se deplasează odată cu indicatorul. Opțiunea nu pornește Lupa.",
@@ -525,7 +534,44 @@ public static class Catalog
             access.Item("zoom-focus", "Magnifier follows keyboard focus", "Lupa urmărește selecția de la tastatură",
                 "Keep the selected control in view as you press Tab in full-screen or docked Magnifier.",
                 "Păstrează vizibil elementul selectat când apeși Tab în modul ecran complet sau andocat al Lupei.",
-                Magnifier, "FollowFocus", 1, 0, MagnifierReference, "App")
+                Magnifier, "FollowFocus", 1, 0, MagnifierReference, "App"),
+
+            mouse.Item("mouse-precision", "Move the pointer without acceleration", "Mișcă indicatorul fără accelerație",
+                "Turns off “Enhance pointer precision”, so the same hand movement always covers the same distance. Useful for aiming. Games that read raw input already ignore acceleration.",
+                "Oprește „Îmbunătățire precizie indicator”, astfel încât aceeași mișcare a mâinii parcurge mereu aceeași distanță. Ajută la țintire. Jocurile care citesc direct mouse-ul ignoră deja accelerația.",
+                @"Control Panel\Mouse", "MouseSpeed", "0", "1", Forum + "turn-on-or-off-enhance-pointer-precision-in-windows-11.7327/", "Immediate", profiles: "Gaming"),
+            keyboard.Item("key-delay", "Shortest delay before a key repeats", "Repetare fără întârziere când ții o tastă",
+                "A held key starts repeating after about 250 ms instead of 500 ms. Turn it off if letters appear twice while you type.",
+                "O tastă ținută apăsat se repetă după circa 250 ms în loc de 500 ms. Dezactivează dacă apar litere duble când scrii.",
+                @"Control Panel\Keyboard", "KeyboardDelay", "0", "1", Learn + "settings-common", "Immediate"),
+            keyboard.Item("key-rate", "Fastest key repeat", "Viteză maximă de repetare a tastelor",
+                "A held key repeats about 30 times per second, which is the Windows default. Off uses a medium rate.",
+                "O tastă ținută apăsat se repetă de circa 30 de ori pe secundă, valoarea implicită Windows. Inactiv folosește o viteză medie.",
+                @"Control Panel\Keyboard", "KeyboardSpeed", "31", "15", Learn + "settings-common", "Immediate"),
+            keyboard.Item("sticky-shortcut", "No Sticky Keys prompt from Shift", "Fără mesajul Taste adezive la Shift",
+                "Pressing Shift five times no longer interrupts a game or your typing. Leave it if you use Sticky Keys, which also turns off when this is applied.",
+                "Cinci apăsări pe Shift nu mai întrerup jocul sau scrisul. Nu schimba dacă folosești Taste adezive, deoarece funcția se oprește la aplicare.",
+                @"Control Panel\Accessibility\StickyKeys", "Flags", "506", "510", StickyReference, "Immediate", profiles: "Gaming"),
+            keyboard.Item("filter-shortcut", "No Filter Keys prompt from right Shift", "Fără mesajul Taste filtrare la Shift dreapta",
+                "Holding right Shift for eight seconds no longer turns on Filter Keys, which makes the keyboard ignore short presses. Leave it if you use Filter Keys.",
+                "Ținerea tastei Shift dreapta timp de opt secunde nu mai pornește Taste filtrare, funcție care ignoră apăsările scurte. Nu schimba dacă o folosești.",
+                @"Control Panel\Accessibility\Keyboard Response", "Flags", "122", "126", FilterReference, "Immediate", profiles: "Gaming"),
+            keyboard.Item("toggle-shortcut", "No Toggle Keys prompt from Num Lock", "Fără mesajul Taste de comutare la Num Lock",
+                "Holding Num Lock for five seconds no longer turns on sounds for the lock keys. Leave it if you use Toggle Keys.",
+                "Ținerea tastei Num Lock timp de cinci secunde nu mai pornește sunetele pentru tastele de blocare. Nu schimba dacă folosești Taste de comutare.",
+                @"Control Panel\Accessibility\ToggleKeys", "Flags", "58", "62", ToggleReference, "Immediate", profiles: "Gaming"),
+            keyboard.Item("language-shortcut", "No language switch from Alt + Shift", "Fără schimbarea limbii la Alt + Shift",
+                "Prevents an accidental change of input language. Win + Space still switches languages.",
+                "Previne schimbarea accidentală a limbii de introducere. Win + Spațiu schimbă în continuare limba.",
+                @"Keyboard Layout\Toggle", "Language Hotkey", "3", "1", ToggleKeyReference, "Immediate"),
+            keyboard.Item("layout-shortcut", "No layout switch from Ctrl + Shift", "Fără schimbarea aspectului la Ctrl + Shift",
+                "Prevents an accidental change between two keyboard layouts of the same language. Win + Space still works.",
+                "Previne trecerea accidentală între două aspecte de tastatură ale aceleiași limbi. Win + Spațiu funcționează în continuare.",
+                @"Keyboard Layout\Toggle", "Layout Hotkey", "3", "2", ToggleKeyReference, "Immediate"),
+            headphones.Item("no-ducking", "Keep the volume during calls", "Păstrează volumul în timpul apelurilor",
+                "By default Windows lowers other sounds by 80% when it detects a call. This keeps games, music and videos at the volume you set.",
+                "Implicit, Windows reduce celelalte sunete cu 80% când detectează un apel. Opțiunea păstrează jocurile, muzica și clipurile la volumul ales de tine.",
+                Ms + @"Multimedia\Audio", "UserDuckingPreference", 3, 1, "https://learn.microsoft.com/en-us/windows/win32/coreaudio/stream-attenuation", "SignOut", profiles: "Gaming")
         ]);
     }
 }

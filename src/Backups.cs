@@ -75,7 +75,7 @@ partial class Shell
 
     FrameworkElement SafetyCard()
     {
-        var reason=!PointAvailable?L("System Protection is off, so Windows cannot create one. You can turn it on from Backups.","Protecția sistemului este oprită, deci Windows nu îl poate crea. O poți activa din Copii de siguranță."):
+        var reason=!PointAvailable?L("System Protection is off, so Windows cannot create one. You can turn it on from Stability settings.","Protecția sistemului este oprită, deci Windows nu îl poate crea. O poți activa din Setări de stabilitate."):
             prefs.RestorePoints=="Always"?L("Always on in Backups.","Activat permanent în Copii de siguranță."):
             Sensitive?L("Suggested because the plan includes a sensitive setting.","Recomandat, deoarece planul include o setare sensibilă."):
             engine.Pending.Count>=LargePlan&&engine.UndoOf==""?L("Suggested because many settings change at once.","Recomandat, deoarece se schimbă multe setări deodată."):
@@ -91,7 +91,7 @@ partial class Shell
     string PointText(string state)=>state switch{
         "Created"=>L("Restore point created","Punct de restaurare creat"),
         "Recent"=>L("Windows kept its restore point from the last 24 hours","Windows a păstrat punctul de restaurare din ultimele 24 de ore"),
-        "Disabled"=>L("System Protection is off, so Windows cannot create restore points. Turn it on in Backups → Windows restore points.","Protecția sistemului este oprită, deci Windows nu poate crea puncte de restaurare. O poți activa din Copii de siguranță → Puncte de restaurare Windows."),
+        "Disabled"=>L("System Protection is off, so Windows cannot create restore points. Turn it on in Stability settings.","Protecția sistemului este oprită, deci Windows nu poate crea puncte de restaurare. O poți activa din Setări de stabilitate."),
         "Canceled"=>L("The administrator request was canceled.","Cererea pentru drepturi de administrator a fost anulată."),
         "Failed"=>L("Windows did not create a restore point.","Windows nu a creat punctul de restaurare."),
         _=>""};
@@ -178,8 +178,8 @@ partial class Shell
         body.Children.Add(Box(V(T(L("Two levels of protection","Două niveluri de protecție"),16,Txt,true,6),
             T(L("A settings backup holds every value Luma manages in your account. A Windows restore point also covers system files and is restored from Windows.","Copia setărilor conține toate valorile gestionate de Luma în contul tău. Punctul de restaurare Windows acoperă și fișierele de sistem și se restaurează din Windows."),13,Muted),actions,
             Space(T(L("Create a restore point before","Creează un punct de restaurare înainte de"),13,Muted,true),0,8,0,8),policy,
-            T(L($"Large means {LargePlan} or more settings. Sensitive settings are marked with a risk note. Service changes also count.",$"Multe înseamnă cel puțin {LargePlan} setări. Cele sensibile sunt marcate cu o notă de risc. Contează și modificările serviciilor."),12,Sub))));
-        if(!PointAvailable)body.Children.Add(Notice(L("System Protection is off, so Windows cannot create restore points. Settings backups still work. To turn it on, open Windows restore points, select the Windows drive, choose Configure, then refresh this page.","Protecția sistemului este oprită, deci Windows nu poate crea puncte de restaurare. Copiile setărilor funcționează în continuare. Pentru a o activa, deschide Puncte de restaurare Windows, selectează unitatea Windows, alege Configurare, apoi actualizează pagina."),true));
+            T(L($"Large means {LargePlan} or more settings. Sensitive settings are marked with a risk note. Service and stability changes also count.",$"Multe înseamnă cel puțin {LargePlan} setări. Cele sensibile sunt marcate cu o notă de risc. Contează și modificările serviciilor și ale setărilor de stabilitate."),12,Sub))));
+        if(!PointAvailable)body.Children.Add(Notice(L("System Protection is off, so Windows cannot create restore points. Settings backups still work. Turn it on from Stability settings.","Protecția sistemului este oprită, deci Windows nu poate crea puncte de restaurare. Copiile setărilor funcționează în continuare. O poți activa din Setări de stabilitate."),true));
         if(vault.Unreadable>0)body.Children.Add(Notice(L("Some backups could not be read. Their files were left untouched.","Unele copii nu au putut fi citite. Fișierele au rămas neatinse."),true));
         body.Children.Add(Section(L("Saved backups","Copii salvate")+"  ·  "+vault.Items.Count));
         if(vault.Items.Count==0)body.Children.Add(Notice(L("No backups yet. The first one appears after you apply a change.","Nu există încă nicio copie. Prima apare după ce aplici o modificare.")));
@@ -187,17 +187,16 @@ partial class Shell
         foreach(var b in vault.Items.Take(count))body.Children.Add(BackupCard(b));
         if(count<vault.Items.Count)body.Children.Add(Btn(L("Show more","Arată mai multe"),()=>{filter=(count+50).ToString();Go(page,true,true);}));
         else if(vault.Older>0)body.Children.Add(Intro(L("Older backups stay in the Luma11 data folder: ","Copiile mai vechi rămân în folderul de date Luma11: ")+vault.Older));
-        var system=changes.Items.Where(x=>x.Result=="Applied").Take(12).ToArray();
+        var system=changes.Items.Where(x=>x.Result=="Applied").Take(20).ToArray();
         if(system.Length>0)
         {
-            body.Children.Add(Section(L("Services and power plan","Servicii și plan de alimentare")));
+            body.Children.Add(Section(L("System changes","Modificări de sistem")));
             foreach(var x in system)
             {
-                bool service=x.Id.StartsWith("Service/");
-                string Shown(string v)=>service?ModeName(v):Guid.TryParse(v,out var id)?PlanName(id):v;
-                body.Children.Add(Box(Row(V(T(service?x.Id[8..]:L("Power plan","Plan de alimentare"),14,Txt,true,5),
-                    T(x.At.LocalDateTime.ToString("g")+"    ·    "+Shown(x.Before)+"   →   "+Shown(x.After),13,Muted)),
-                    Btn(L("Open page","Deschide pagina"),()=>Go(service?"Services":"Performance"))),pad:14,bottom:7));
+                var (name,before,after,target)=Describe(x);
+                body.Children.Add(Box(Row(V(T(name,14,Txt,true,5),
+                    T(x.At.LocalDateTime.ToString("g")+"    ·    "+before+"   →   "+after,13,Muted)),
+                    Btn(L("Open page","Deschide pagina"),()=>Go(target))),pad:14,bottom:7));
             }
         }
         return body;

@@ -17,6 +17,12 @@ static class PowerSettings
     [DllImport("powrprof.dll")]static extern uint PowerEnumerate(IntPtr key,IntPtr scheme,IntPtr subgroup,int accessor,uint index,out Guid result,ref uint length);
     [DllImport("powrprof.dll")]static extern uint PowerSetActiveScheme(IntPtr key,ref Guid scheme);
     [DllImport("kernel32.dll")]static extern IntPtr LocalFree(IntPtr ptr);
+    [DllImport("powrprof.dll")]static extern uint PowerReadACValueIndex(IntPtr key,ref Guid scheme,ref Guid subgroup,ref Guid setting,out uint value);
+    [DllImport("powrprof.dll")]static extern uint PowerWriteACValueIndex(IntPtr key,ref Guid scheme,ref Guid subgroup,ref Guid setting,uint value);
+    public static string? ReadAc(Guid scheme,Guid group,Guid setting)=>PowerReadACValueIndex(IntPtr.Zero,ref scheme,ref group,ref setting,out var v)==0&&v<1000?v.ToString():null;
+    /// Only the active plan can be changed. Selecting it again makes Windows use the new value.
+    public static bool WriteAc(Guid scheme,Guid group,Guid setting,uint value)=>
+        Current()==scheme&&PowerWriteACValueIndex(IntPtr.Zero,ref scheme,ref group,ref setting,value)==0&&PowerSetActiveScheme(IntPtr.Zero,ref scheme)==0;
     public static Guid Current()
     {
         if(PowerGetActiveScheme(IntPtr.Zero,out var p)!=0 || p==IntPtr.Zero)throw new IOException();

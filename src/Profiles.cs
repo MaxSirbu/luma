@@ -148,7 +148,7 @@ partial class Shell
             panel.Children.Add(Box(Row(V(T(title,17,Txt,true,5),T(desc,14,Muted)),Space(inspect,20),left)));
         }
         Add("Balanced",L("Balanced","Echilibrat"),L("Show extensions and folder conflicts, and limit promotions.","Arată extensiile și conflictele de foldere și limitează promovările."),"\uE9D9",Mint);
-        Add("Gaming",L("Gaming","Jocuri"),L("Game Mode, background capture and transparency.","Modul Joc, capturile în fundal și transparența."),"\uE7FC",Purple);
+        Add("Gaming",L("Gaming","Jocuri"),L("Game Mode, background capture, transparency, mouse, keyboard shortcuts and call volume.","Modul Joc, capturile în fundal, transparența, mouse-ul, scurtăturile tastaturii și volumul la apeluri."),"\uE7FC",Purple);
         Add("Privacy",NameOf("Privacy"),L("Limit personalized suggestions and recorded activity.","Limitează sugestiile personalizate și activitatea înregistrată."),"\uE72E",Blue);
         Add("Minimal",L("Minimal","Minimalist"),L("Simplify Start, the taskbar and File Explorer.","Simplifică meniul Start, bara de activități și Explorer."),"\uE790",Amber);
         panel.Children.Add(Section(L("My profiles","Profilurile mele")));

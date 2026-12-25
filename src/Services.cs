@@ -32,6 +32,11 @@ static class LocalSystem
             $items=Get-CimInstance -ClassName Win32_Service | Select-Object Name,DisplayName,Description,State,StartMode,DelayedAutoStart,@{Name='Needs'; Expression={$dep[$_.Name]}},@{Name='RequiredBy'; Expression={$users[$_.Name]}},@{Name='DependencyList'; Expression={$users.ContainsKey($_.Name)}}
             ConvertTo-Json -InputObject @($items) -Compress
             """;
+        return JsonSerializer.Deserialize<ServiceItem[]>(await Query(script))??throw new IOException();
+    }
+    /// Runs an in-code read-only query with the Windows modules only.
+    internal static async Task<string> Query(string script)
+    {
         var info=new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,@"WindowsPowerShell\v1.0\powershell.exe")){
             UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true,
             StandardOutputEncoding=Encoding.UTF8,WorkingDirectory=Environment.SystemDirectory};
@@ -44,9 +49,8 @@ static class LocalSystem
         catch{if(!p.HasExited)p.Kill();throw;}
         await err;
         if(p.ExitCode!=0)throw new IOException();
-        return JsonSerializer.Deserialize<ServiceItem[]>(await read)??throw new IOException();
+        return await read;
     }
-
 }
 
 

@@ -118,7 +118,7 @@ partial class Shell
         if(favorites&&rows.Length==0)return Box(Row(V(T(L("Your favorite settings","Setările tale favorite"),17,Txt,true,7),
             T(L("Use the star on any preference to keep it here. This does not change Windows.","Apasă steluța de lângă orice preferință pentru a o păstra aici. Această acțiune nu modifică Windows."),14,Muted)),Space(Primary(NameOf("Personalization"),()=>Go("Personalization")),19)));
         if(filter!=""&&!rows.Any(t=>t.GroupEn==filter))filter="";
-        if(find && rows.Length==0 && body.Children.Count==0)return Intro(L("No matching page or setting.","Nu am găsit pagini sau setări potrivite."));
+        if(find && rows.Length==0 && body.Children.Count==0 && !SystemOptions.All.Any(o=>Fits(o.En,o.Ro,o.InfoEn,o.InfoRo,o.Address)))return Intro(L("No matching page or setting.","Nu am găsit pagini sau setări potrivite."));
         if(rows.Length>0)body.Children.Add(Intro(L("Choose On or Off, then Review. Default means Windows has no explicit value stored for this account.","Alege Activ sau Inactiv, apoi Verifică. Implicit înseamnă că Windows nu are o valoare explicită pentru acest cont.")));
         if(engine.UndoOf!="")body.Children.Add(Notice(L("Finish or discard the pending restore before editing.","Finalizează restaurarea sau renunță la ea înainte de editare."),true));
         if(!find && !favorites && rows.Select(t=>t.GroupEn).Distinct().Count()>1)
@@ -131,6 +131,7 @@ partial class Shell
             body.Children.Add(Section(group.Key));
             foreach(var t in group)body.Children.Add(TweakCard(t));
         }
+        if(find)foreach(var o in SystemOptions.All.Where(o=>Fits(o.En,o.Ro,o.InfoEn,o.InfoRo,o.Address)))body.Children.Add(OptionCard(o));
         if(!find&&!favorites)body.Children.Add(NativeLinks(page));
         return body;
     }
@@ -154,7 +155,7 @@ partial class Shell
             Preference(L("Hide unavailable options","Ascunde opțiunile indisponibile"),L("Search and Favorites still show unavailable settings.","Căutarea și Favorite păstrează și setările indisponibile."),prefs.HideUnavailable,b=>prefs with{HideUnavailable=b}),
             Preference(L("Expand technical details","Extinde detaliile tehnice"),L("Show registry values and sources by default.","Afișează implicit valorile din registru și sursele."),prefs.Details,b=>prefs with{Details=b}),
             Section(L("About Luma","Despre Luma")),
-            Box(V(H(new Mark{Width=32,Height=32},Space(T("Luma   1.0.0   ·   x64",17,Txt,true),12)),
+            Box(V(H(new Mark{Width=32,Height=32},Space(T("Luma   1.1.0   ·   x64",17,Txt,true),12)),
                 Space(T(L("Dark theme. No telemetry. Settings and history stay on this PC. Windows tools and external links may use the internet.","Temă întunecată. Fără telemetrie. Preferințele și istoricul rămân pe PC. Instrumentele Windows și linkurile externe pot folosi internetul."),14,Muted),0,15,0,14),
                 T(L("Local data","Date locale")+"    %LocalAppData%\\Luma11",13,Blue,false,12),
                 T(L("Hover over controls for details. Use Ctrl K to search and Esc to clear. See NOTICE.txt for third-party credits.","Ține cursorul pe comenzi pentru detalii. Ctrl K pentru căutare și Esc pentru golire. Vezi NOTICE.txt pentru atribuiri."),13,Sub))));

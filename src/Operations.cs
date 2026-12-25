@@ -40,63 +40,71 @@ sealed class AdjustmentLog
     public IEnumerable<Adjustment> Unresolved => Items.GroupBy(x=>x.Id).Select(g=>g.First()).Where(c=>c.Result is "Prepared" or "Unverified");
     public Adjustment? Recent(string key,string current) => Items.FirstOrDefault(x=>x.Id==key&&x.Result!="Failed") is Adjustment a && a.After==current?a:null;
 
-    public async Task<string> Execute(string key,string before,string after,Func<Task<string?>> read,Func<Task<bool>> act)
+    public async Task<string> Execute(string key,string before,string after,Func<Task<string?>> read,Func<Task<bool>> act)=>
+        (await ExecuteAll([(key,before,after)],_=>read(),act))[0];
+    /// Several values written by one action. Every value is checked before and read again after it.
+    public async Task<string[]> ExecuteAll(IReadOnlyList<(string Key,string Before,string After)> plan,Func<string,Task<string?>> read,Func<Task<bool>> act)
     {
-        if(before==after || ReadError)return "Blocked";
-        var record=new Adjustment(key,before,after,DateTimeOffset.Now,"Prepared");
-        var next=Items.Take(499).Prepend(record).ToList();
+        string[] All(string status)=>plan.Select(_=>status).ToArray();
+        if(plan.Count is 0 or >50||plan.Any(p=>p.Before==p.After)||plan.Select(p=>p.Key).Distinct().Count()!=plan.Count||ReadError)return All("Blocked");
+        var records=plan.Select(p=>new Adjustment(p.Key,p.Before,p.After,DateTimeOffset.Now,"Prepared")).ToList();
+        var older=Items.Take(500-plan.Count).ToList();
         try
         {
-            if(await read()!=before)return "Conflict";
-            Write(next);
+            foreach(var p in plan)if(await read(p.Key)!=p.Before)return All("Conflict");
+            Write(records.Concat(older).ToList());
         }
-        catch{return "Blocked";}
+        catch{return All("Blocked");}
         bool successful=false;
         try{successful=await act();}
         catch{ /* Query again even if the native tool reported failure. */ }
-        string? actual=null;
-        try{actual=await read();}catch{ }
-        string result=successful&&actual==after?"Applied":actual==before?"Failed":"Unverified";
-        try{Write(next.Skip(1).Prepend(record with{Result=result}).ToList());}
-        catch{return "Unfinalized";}
-        return result;
+        for(int i=0;i<records.Count;i++)
+        {
+            string? actual=null;
+            try{actual=await read(plan[i].Key);}catch{ }
+            records[i]=records[i] with{Result=successful&&actual==plan[i].After?"Applied":actual==plan[i].Before?"Failed":"Unverified"};
+        }
+        try{Write(records.Concat(older).ToList());}
+        catch{return All("Unfinalized");}
+        return records.Select(r=>r.Result).ToArray();
     }
 }
 partial class Shell
 {
     readonly AdjustmentLog changes;
     bool busyAdjustment;
-    async Task ChangeNow(string name,string key,string before,string after,string prompt,Func<Task<string?>> read,Func<Task<bool>> act)
+    async Task ChangeNow(string name,string key,string before,string after,string prompt,Func<Task<string?>> read,Func<Task<bool>> act,string next="")
     {
         if(busyAdjustment||runningTool||AppsPage.IsBusy||DrivePage.IsBusy)return;
         if(operationallyBlocked){Tell(L("Open Luma on Windows 11 as a standard user.","Deschide Luma fără drepturi de administrator pe Windows 11."));return;}
         if(!Ask((demo?L("Simulation","Simulare")+"\n\n":"")+name+"\n\n"+prompt))return;
         // A startup mode affects every account, so it always counts as a sensitive change.
-        if(key.StartsWith("Service/")&&prefs.RestorePoints!="Never"&&PointAvailable&&await PreparePoint()==null)return;
+        if((key.StartsWith("Service/")||key.StartsWith("System/"))&&prefs.RestorePoints!="Never"&&PointAvailable&&await PreparePoint()==null)return;
         busyAdjustment=true;
         layout.IsEnabled=false;
         Cursor=System.Windows.Input.Cursors.Wait;
         string status;
         try{status=await changes.Execute(key,before,after,read,act);}
         finally{busyAdjustment=false;layout.IsEnabled=true;Cursor=null;}
-        var outcome=status switch{
+        var outcome=AdjustmentOutcome(status);
+        Log(name+"    /    "+outcome);
+        Tell(name+"\n\n"+outcome+(status=="Applied"&&next!=""?"\n\n"+next:""));
+        Go(page,true,true);
+    }
+    string AdjustmentOutcome(string status)=>status switch{
             "Blocked"=>L("Cannot read or save the original configuration. No action started.","Nu pot citi sau salva configurația inițială. Operațiunea nu a început."),
             "Failed"=>L("The original value is still active. The action was canceled, denied or failed.","Valoarea inițială este încă activă. Operațiunea a fost anulată, refuzată sau a eșuat."),
             "Conflict"=>L("The configuration changed. Review the current value first.","Configurația s-a schimbat. Verifică valoarea actuală."),
             "Unverified"=>L("The outcome could not be confirmed. Inspect Windows before trying again.","Rezultatul nu a putut fi confirmat. Verifică în Windows înainte de a reîncerca."),
             _=>Outcome(status)
         };
-        Log(name+"    /    "+outcome);
-        Tell(name+"\n\n"+outcome);
-        Go(page,true,true);
-    }
     bool operationallyBlocked=>engine.Elevated||engine.Build<22000;
     FrameworkElement OperationsHeader()
     {
         var box=V();
-        if(changes.ReadError)box.Children.Add(Notice(L("The power and service backup file cannot be read. Those changes are disabled.","Nu se poate citi copia pentru alimentare și servicii. Aceste modificări sunt dezactivate."),true));
+        if(changes.ReadError)box.Children.Add(Notice(L("The system changes file cannot be read. Those changes are disabled.","Nu se poate citi fișierul cu modificările de sistem. Aceste modificări sunt dezactivate."),true));
         var open=changes.Unresolved.Take(5).ToList();
-        if(open.Count>0)box.Children.Add(Notice(L("Unconfirmed actions. Check current values in Performance or Services.","Operațiuni neconfirmate. Verifică valorile în Performanță sau Servicii.")+"\n"+string.Join("\n",open.Select(c=>c.Id+"   ·   "+c.At.LocalDateTime.ToString("g"))),true));
+        if(open.Count>0)box.Children.Add(Notice(L("Unconfirmed actions. Check the current values on their pages.","Operațiuni neconfirmate. Verifică valorile actuale pe paginile lor.")+"\n"+string.Join("\n",open.Select(c=>Describe(c).Name+"   ·   "+c.At.LocalDateTime.ToString("g"))),true));
         return box;
     }
 }

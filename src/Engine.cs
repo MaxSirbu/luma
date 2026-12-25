@@ -64,11 +64,13 @@ sealed class UserRegistry : IStore
         {
             using var k=Registry.CurrentUser.OpenSubKey(t.Path,true);
             k?.DeleteValue(t.Name,false);
+            if(k!=null)LiveInput.Refresh(t);
         }
         else
         {
             using var k=Registry.CurrentUser.CreateSubKey(t.Path,true);
             k.SetValue(t.Name,v.Raw(),v.Kind=="DWord"?RegistryValueKind.DWord:RegistryValueKind.String);
+            LiveInput.Refresh(t);
         }
     }
 }

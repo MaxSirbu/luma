@@ -72,6 +72,99 @@ static class LiveTest
             Say("file "+new FileInfo(Directory.GetFiles(Path.Combine(Files.Root,"Backups")).Last()).Length+" bytes");
             if(wrong.Length>0||b.Changes.Count!=7||again.Backups.Unreadable>0)throw new Exception("backup");
         }
+        else if(what=="input")
+        {
+            // Registry value, then the value the running session really uses.
+            var e=new Engine();var bad=new List<string>();
+            var expect=new Dictionary<string,(int On,int Off)>{["mouse-precision"]=(0,1),["hover-scroll"]=(2,0),["key-delay"]=(0,1),["key-rate"]=(31,15),["sticky-shortcut"]=(506,510),["filter-shortcut"]=(122,126),["toggle-shortcut"]=(58,62)};
+            foreach(var t in e.Index.Values.Where(t=>t.Category=="Devices"))
+            {
+                var before=e.Current[t.Id];int? session=LiveInput.Active(t.Id);var seen=new List<string>();
+                foreach(bool on in new[]{true,false})
+                {
+                    e.Refresh();e.Stage(t,on);
+                    if(e.Pending.Count==0){seen.Add((on?"on":"off")+" already set");continue;}
+                    var s=e.Commit();int? now=LiveInput.Active(t.Id);seen.Add($"{(on?"on":"off")} {s} session {now}");
+                    if(s!="Applied"||e.Store.Read(t)!=t.Target(on))bad.Add(t.Id+":write");
+                    if(expect.TryGetValue(t.Id,out var x)&&now!=(on?x.On:x.Off))bad.Add($"{t.Id}:session {now}");
+                    e.RestorePreview(e.Entries.First());s=e.Commit();
+                    if(s!="Applied"||e.Store.Read(t)!=before)bad.Add(t.Id+":undo");
+                    if(LiveInput.Active(t.Id)!=session)bad.Add($"{t.Id}:session after undo {LiveInput.Active(t.Id)} was {session}");
+                }
+                Say($"{t.Id}: {before?.Label(false)} session {session} | "+string.Join(" | ",seen));
+            }
+            foreach(var d in InputDevices.Read())Say($"device mouse={d.Mouse} '{d.Name}' {d.Link}");
+            if(bad.Count>0)throw new Exception(string.Join(", ",bad));
+        }
+        else if(what=="audio"||what=="device")
+        {
+            var list=new List<SystemOption>();
+            if(what=="audio")foreach(bool mic in new[]{false,true})
+            {
+                var d=AudioDevices.Default(mic)??throw new Exception("no audio device");
+                Say($"{d.Id} '{d.Name}' hw '{d.Hardware}' bus {d.Bus} {d.Format} volume {d.Volume} muted {d.Muted} effectsOff {d.EffectsOff} exclusive {d.Exclusive}");
+                list.AddRange([AudioDevices.Volume(d),AudioDevices.Mute(d),AudioDevices.Effects(d),AudioDevices.ExclusiveMode(d)]);
+            }
+            else{var plan=PowerSettings.Current();list.AddRange([LiveInput.PointerSpeed,SystemOptions.Usb(plan),SystemOptions.Pcie(plan)]);}
+            var bad=new List<string>();
+            foreach(var o in list)
+            {
+                string? first=o.Read();if(first==null){Say(o.Id+": not offered by this driver");continue;}
+                var seen=new List<string>();
+                var targets=o.Id.StartsWith("Device/")?["14","10"]:o.Choices.Select(c=>c.Value);
+                foreach(var v in targets){bool ok=o.Direct!(v);var now=o.Read();seen.Add($"{v}:{ok}:{now}:{Outside(o)}");if(!ok||now!=v)bad.Add(o.Id+"="+v);}
+                bool back=o.Direct!(first);if(!back||o.Read()!=first)bad.Add(o.Id+":undo");
+                Say($"{o.Id}: first {first}, "+string.Join(" ",seen)+$", back {o.Read()}");
+            }
+            if(bad.Count>0)throw new Exception(string.Join(", ",bad));
+            // The same value read without Luma's own interfaces.
+            static string Outside(SystemOption o)
+            {
+                var p=o.Id.Split('/',3);
+                if(p[0]=="Audio"&&p[1] is "Effects" or "Exclusive")
+                {
+                    var side=p[2].StartsWith("{0.0.1.")?"Capture":"Render";
+                    var key=$@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\{side}\{p[2].Split('.').Last()}\"+(p[1]=="Effects"?"FxProperties":"Properties");
+                    return "reg="+Registry.GetValue(key,p[1]=="Effects"?"{1da5d803-d492-4edd-8c23-e0c0ffee7f0e},5":"{b3f8fa53-0004-438e-9003-51a46e139bfc},3",null);
+                }
+                if(p[0]=="Device")return "reg="+Registry.GetValue(@"HKEY_CURRENT_USER\Control Panel\Mouse","MouseSensitivity",null);
+                if(p[0]=="Power")
+                {
+                    var i=new ProcessStartInfo("powercfg.exe","/qh SCHEME_CURRENT "+(p[1]=="Usb"?"2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226":"501a4d13-42af-4429-9fd1-a8218c268e20 ee12f906-d277-404b-b6da-e5fa1a576df5")){UseShellExecute=false,RedirectStandardOutput=true};
+                    using var run=Process.Start(i)!;var lines=run.StandardOutput.ReadToEnd().Split('\n').Where(l=>l.Contains("0x")).Select(l=>l.Trim()).TakeLast(2);
+                    return "powercfg="+string.Join(",",lines.Select(l=>l.Split(' ').Last()));
+                }
+                return "-";
+            }
+        }
+        else if(what=="mic")
+        {
+            var clock=Stopwatch.StartNew();var samples=SoundTests.Record(3);
+            Say($"recorded {samples.Length} samples in {clock.ElapsedMilliseconds} ms: {SoundTests.Judge(samples)}");
+            if(samples.Length<SoundTests.Rate*2)throw new Exception("recording");
+            foreach(var (l,r) in new[]{(true,false),(false,true)}){SoundTests.Play(l,r);await Task.Delay(1500);}
+            Say("tones played");
+        }
+        else if(what=="options")
+        {
+            // Every machine setting through the elevated command, one prompt for all, then back to the first values.
+            var all=SystemOptions.All.Where(o=>o.Id!="System/Protection").ToArray();
+            var first=all.ToDictionary(o=>o.Id,o=>o.Read());
+            foreach(var o in all)Say($"{o.Id}: {first[o.Id]} good {o.IsGood(first[o.Id]!)}");
+            var next=all.ToDictionary(o=>o.Id,o=>o.Id=="System/PageFile"?@"C:\pagefile.sys 1024 2048":o.Choices.First(c=>c.Value!=o.Effective(first[o.Id]!)).Value);
+            Say("batch "+await Elevated.Run(all.Select(o=>o.Command!(next[o.Id])!).ToList()));
+            foreach(var o in all)Say($"{o.Id}: now {o.Read()} wanted {next[o.Id]}");
+            var bad=all.Where(o=>o.Read()!=next[o.Id]).Select(o=>o.Id).ToList();
+            Say("back "+await Elevated.Run(all.Where(o=>o.CanWrite(first[o.Id]!)).Select(o=>o.Command!(first[o.Id]!)!).ToList()));
+            bad.AddRange(all.Where(o=>o.Read()!=first[o.Id]).Select(o=>o.Id+":undo "+o.Read()+" was "+first[o.Id]));
+            if(bad.Count>0)throw new Exception(string.Join(", ",bad));
+        }
+        else if(what=="checkup")
+        {
+            var c=await Checkup.Read();Say($"verifier '{c.Verifier}' recovery {c.Recovery} devices {c.Devices?.Length}");
+            foreach(var d in c.Devices??[])Say($"  {d.Name} {d.Code}");
+            if(c.Devices==null)throw new Exception("device list");
+        }
         else if(what=="point")Say("restore point: "+await RestorePoint.Create());
         else if(what=="service")
         {
